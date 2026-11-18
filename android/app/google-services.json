@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "802362767520",
+    "project_id": "fabrica-estilosa",
+    "storage_bucket": "fabrica-estilosa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:802362767520:android:7fd4148e85c813865db1c5",
+        "android_client_info": {
+          "package_name": "br.com.fabricaestilosa.fabrica_estilosa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAaGw0LEFd2UDSuYhlczCjMBykmm9N9LPQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

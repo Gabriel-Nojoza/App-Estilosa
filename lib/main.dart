@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'core/config.dart';
+import 'core/notificacoes.dart';
 import 'core/theme.dart';
 import 'data/store_repository.dart';
 import 'screens/cart_screen.dart';
@@ -17,6 +18,7 @@ import 'widgets/abertura.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Notificacoes.iniciar();
   final favorites = FavoritesController();
   await favorites.load();
 
@@ -28,6 +30,9 @@ Future<void> main() async {
     ],
     child: const FabricaEstilosaApp(),
   ));
+
+  // Depois que o app abriu: pede permissão e prepara as notificações
+  WidgetsBinding.instance.addPostFrameCallback((_) => Notificacoes.configurar(_router));
 }
 
 final _router = GoRouter(
@@ -74,7 +79,9 @@ class FabricaEstilosaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: _router,
-            builder: (context, child) => Abertura(child: child!),
+      scaffoldMessengerKey: Notificacoes.mensageiroKey,
+      // imagem de abertura por cima do app nos primeiros segundos
+      builder: (context, child) => Abertura(child: child!),
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: const [

@@ -20,6 +20,8 @@ dependencies:
   webview_flutter: ^4.8.0
   intl: any # versão fixada pelo flutter_localizations
   font_awesome_flutter: 11.0.0
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
 
 dev_dependencies:
   flutter_test:
