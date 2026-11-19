@@ -10,7 +10,7 @@ import '../data/store_repository.dart';
 import '../models/models.dart';
 import '../widgets/common.dart';
 import '../widgets/whatsapp_vendedoras.dart';
-import 'site_webview_screen.dart';
+import 'conta_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(AppConfig.storeName.toUpperCase(),
             style: const TextStyle(letterSpacing: 4, fontWeight: FontWeight.w700)),
         actions: [
-          // Minha conta (abre a página de conta do site)
+          // Conta (Minha conta, privacidade, sobre, excluir conta)
           IconButton(
             tooltip: 'Minha conta',
             style: IconButton.styleFrom(
@@ -53,12 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             icon: const Icon(Icons.person_outline, color: AppColors.accent, size: 24),
             onPressed: () => Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute(
-                builder: (_) => SiteWebViewScreen(
-                  titulo: 'MINHA CONTA',
-                  url: Uri.parse('${AppConfig.storeUrl}/minha-conta/'),
-                ),
-              ),
+              MaterialPageRoute(builder: (_) => const ContaScreen()),
             ),
           ),
           const SizedBox(width: 8),
@@ -70,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: IconButton.styleFrom(
                 backgroundColor: const Color(0xFF25D366).withOpacity(.12),
               ),
-              icon: FaIcon(FontAwesomeIcons.whatsapp,
+              icon: const FaIcon(FontAwesomeIcons.whatsapp,
                   color: Color(0xFF1EBE5A), size: 22),
               onPressed: () => abrirWhatsApp(context),
             ),
@@ -110,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                // Selo "Atacado direto da fábrica" (antes era a faixa rosa)
+                // Selo "Atacado direto da fábrica"
                 Center(
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 14),
@@ -192,7 +187,6 @@ class _Banner extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(6)),
         child: Stack(fit: StackFit.expand, children: [
-          // Troque pela imagem da campanha atual (ou busque de um CMS/n8n).
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
