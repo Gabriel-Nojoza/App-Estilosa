@@ -27,46 +27,62 @@ class Notificacoes {
   /// Usado para mostrar o aviso quando a notificação chega com o app aberto.
   static final mensageiroKey = GlobalKey<ScaffoldMessengerState>();
 
+  /// true quando o Firebase ligou certo.
+  static bool _ativo = false;
+
   /// Liga o Firebase. Chamar no main(), antes do runApp().
+  /// Se der erro ou demorar, o app abre mesmo assim (sem notificações).
   static Future<void> iniciar() async {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    FirebaseMessaging.onBackgroundMessage(_recebidaEmSegundoPlano);
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)
+          .timeout(const Duration(seconds: 5));
+      FirebaseMessaging.onBackgroundMessage(_recebidaEmSegundoPlano);
+      _ativo = true;
+    } catch (e) {
+      debugPrint('Firebase não iniciou: $e');
+    }
   }
 
   /// Pede permissão, entra no tópico e trata os toques nas notificações.
   /// Chamar depois que o app já abriu.
   static Future<void> configurar(GoRouter router) async {
-    final fm = FirebaseMessaging.instance;
-
-    await fm.requestPermission(alert: true, badge: true, sound: true);
+    if (!_ativo) return; // Firebase não ligou: segue sem notificações
 
     try {
-      await fm.subscribeToTopic(topico);
-    } catch (_) {
-      // No iPhone isso só funciona depois que a conta Apple estiver configurada.
+      final fm = FirebaseMessaging.instance;
+
+      await fm.requestPermission(alert: true, badge: true, sound: true);
+
+      try {
+        await fm.subscribeToTopic(topico);
+      } catch (_) {
+        // No iPhone isso só funciona depois que a conta Apple estiver configurada.
+      }
+
+      // App estava fechado e foi aberto tocando na notificação
+      final inicial = await fm.getInitialMessage();
+      if (inicial != null) _abrir(router, inicial);
+
+      // App estava em segundo plano e foi aberto tocando na notificação
+      FirebaseMessaging.onMessageOpenedApp.listen((m) => _abrir(router, m));
+
+      // App aberto na tela: mostra um aviso dentro do app
+      FirebaseMessaging.onMessage.listen((m) {
+        final n = m.notification;
+        if (n == null) return;
+        final temLink = (m.data['link'] as String?)?.startsWith('/') ?? false;
+        mensageiroKey.currentState?.showSnackBar(SnackBar(
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 6),
+          content: Text([n.title, n.body].whereType<String>().join('\n')),
+          action: temLink
+              ? SnackBarAction(label: 'VER', onPressed: () => _abrir(router, m))
+              : null,
+        ));
+      });
+    } catch (e) {
+      debugPrint('Notificações não configuradas: $e');
     }
-
-    // App estava fechado e foi aberto tocando na notificação
-    final inicial = await fm.getInitialMessage();
-    if (inicial != null) _abrir(router, inicial);
-
-    // App estava em segundo plano e foi aberto tocando na notificação
-    FirebaseMessaging.onMessageOpenedApp.listen((m) => _abrir(router, m));
-
-    // App aberto na tela: mostra um aviso dentro do app
-    FirebaseMessaging.onMessage.listen((m) {
-      final n = m.notification;
-      if (n == null) return;
-      final temLink = (m.data['link'] as String?)?.startsWith('/') ?? false;
-      mensageiroKey.currentState?.showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 6),
-        content: Text([n.title, n.body].whereType<String>().join('\n')),
-        action: temLink
-            ? SnackBarAction(label: 'VER', onPressed: () => _abrir(router, m))
-            : null,
-      ));
-    });
   }
 
   static void _abrir(GoRouter router, RemoteMessage m) {
