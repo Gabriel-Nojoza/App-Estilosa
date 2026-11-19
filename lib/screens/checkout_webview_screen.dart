@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../core/webview.dart';
 
 import '../core/config.dart';
 import '../data/store_repository.dart';
@@ -25,7 +26,7 @@ class _CheckoutWebViewScreenState extends State<CheckoutWebViewScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController()
+    _controller = criarWebView()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel('AppBridge', onMessageReceived: (msg) {
         if (msg.message == 'cart-ready') {
